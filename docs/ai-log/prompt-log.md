@@ -143,3 +143,9 @@ Template:
 - **Prompt:** "push" → "we can close all four tickets. cheers."
 - **AI output:** Filled the report's two placeholders (this log's 21 entries; Sprint 4 accepted on Oct 28), rebuilt the PDF, set the four backlog rows, rubric row 6 and the report row to done, wrote the Sprint 4 review and retro, and closed the issues through the commit.
 - **Not verified by AI:** the final macOS build, its 0-warnings check and the build smoke run were not repeated before closing (PO decision); the last verified state is the clone compile of 2026-10-28 (0 / 0).
+
+## 2026-12-14 · #22 · Debug hotkeys F1 / F2
+- **Prompt:** "what is the god key to trigger timeup? to solve all puzzles + unlock?" → "can you add F1 and F2 key for it? display helper text at upper left corner too"
+- **AI output:** Explained that only Inspector ⋮ debug menus existed, then added hotkeys, active only while Playing: F1 runs the countdown out (`CountdownTimer.ForceExpire`, so the real time-out path shows 00:00 → Lost) and F2 solves puzzles 1–4 (`PuzzleManager.DebugSolveAllButLast`, so the gate opens). The keys are code-defined actions in `GameInput` (the `.inputactions` asset is unchanged). The new `UI/DebugHotkeys` installs itself on the GameManager object when a game scene loads, so no setup run and no scene change are needed, and it draws a one-line IMGUI reminder above the HUD timer.
+- **Verification:** clone compile, 0 errors.
+- **Not verified by AI:** play-test of both keys and of the reminder's position next to the HUD → PO in the Editor (on a Mac keyboard, fn+F1 / fn+F2).

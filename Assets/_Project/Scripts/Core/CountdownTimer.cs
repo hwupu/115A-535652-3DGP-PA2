@@ -45,6 +45,15 @@ namespace PuzzleMaster.Core
         /// <summary>Freezes the countdown at its current value.</summary>
         public void Stop() => IsRunning = false;
 
+        /// <summary>
+        /// Debug (F1): runs the clock out now. The next Update raises <see cref="Expired"/>, so the game
+        /// goes through the same time-out path as a real one (00:00, Lost, "Time's Up!").
+        /// </summary>
+        public void ForceExpire()
+        {
+            if (IsRunning) Remaining = 0f;
+        }
+
         // RUBRIC 3c · Timer display (4): counts 5 minutes down; Expired → GameStateManager → Lost.
         private void Update()
         {

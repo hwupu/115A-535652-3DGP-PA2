@@ -77,9 +77,9 @@ namespace PuzzleMaster.Puzzles
 
         private void OnPuzzleChanged(Puzzle _) => Changed?.Invoke();
 
-        // Inspector ⋮ menu (Play Mode): jump to the final gate while testing.
+        // Inspector ⋮ menu and F2 (UI/DebugHotkeys), Play Mode: solve puzzles 1–4 so the final gate opens.
         [ContextMenu("Debug: Solve all except the last")]
-        private void DebugSolveAllButLast()
+        internal void DebugSolveAllButLast()
         {
             if (!Application.isPlaying) return;
             for (int i = 0; i < puzzles.Length - 1; i++)

@@ -11,6 +11,7 @@ namespace PuzzleMaster.Core
     /// - Gameplay (only while Playing): Move, Look, Attack, ToggleMinimap, OrbitHold
     /// - Screens  (intro / win / lose):   Start (SPACE), Restart (R)
     /// - Global   (always):               Quit (ESC), ReloadConfig (F5)
+    /// - Debug    (always, defined in code): F1 time's up, F2 solve puzzles 1–4 (handled by UI/DebugHotkeys)
     /// Continuous values (Move, Look) are polled; buttons are C# events. A disabled map reads
     /// zero and raises nothing, so gameplay scripts need no "are we playing?" checks.
     /// Lives in Core (not Player) because Core systems (game state, config) need input too.
@@ -31,6 +32,8 @@ namespace PuzzleMaster.Core
         public event Action RestartPressed;
         public event Action QuitPressed;
         public event Action ReloadConfigPressed;
+        public event Action DebugTimeUpPressed;
+        public event Action DebugSolveAllPressed;
 
         /// <summary>WASD as (x = strafe, y = forward), each in [-1, 1]. Zero outside gameplay.</summary>
         public Vector2 Move => move != null ? move.ReadValue<Vector2>() : Vector2.zero;
@@ -46,6 +49,9 @@ namespace PuzzleMaster.Core
 
         private InputActionMap gameplay, screens, global;
         private InputAction move, look, orbitHold, attack, toggleMinimap, start, restart, quit, reloadConfig;
+        // Demo / testing hotkeys: built in code (not in PlayerControls.inputactions), so adding them
+        // needed no asset change or setup run. Standalone actions, so they are disposed in OnDestroy.
+        private InputAction debugTimeUp, debugSolveAll;
 
         // Awake runs before any OnEnable/Start, so the actions are looked up once before others poll them.
         // throwIfNotFound: a typo in a map or action name fails loudly instead of silently reading zero.
@@ -73,6 +79,8 @@ namespace PuzzleMaster.Core
             restart = screens.FindAction("Restart", true);
             quit = global.FindAction("Quit", true);
             reloadConfig = global.FindAction("ReloadConfig", true);
+            debugTimeUp = new InputAction("DebugTimeUp", InputActionType.Button, "<Keyboard>/f1");
+            debugSolveAll = new InputAction("DebugSolveAll", InputActionType.Button, "<Keyboard>/f2");
         }
 
         private void OnEnable()
@@ -87,6 +95,10 @@ namespace PuzzleMaster.Core
             restart.performed += OnRestart;
             quit.performed += OnQuit;
             reloadConfig.performed += OnReloadConfig;
+            debugTimeUp.performed += OnDebugTimeUp;
+            debugSolveAll.performed += OnDebugSolveAll;
+            debugTimeUp.Enable();
+            debugSolveAll.Enable();
             global.Enable();   // Gameplay / Screens are enabled by GameStateManager per state
         }
 
@@ -99,12 +111,22 @@ namespace PuzzleMaster.Core
             gameplay.Disable();
             screens.Disable();
             global.Disable();
+            debugTimeUp.Disable();
+            debugSolveAll.Disable();
+            debugTimeUp.performed -= OnDebugTimeUp;
+            debugSolveAll.performed -= OnDebugSolveAll;
             attack.performed -= OnAttack;
             toggleMinimap.performed -= OnToggleMinimap;
             start.performed -= OnStart;
             restart.performed -= OnRestart;
             quit.performed -= OnQuit;
             reloadConfig.performed -= OnReloadConfig;
+        }
+
+        private void OnDestroy()
+        {
+            debugTimeUp?.Dispose();
+            debugSolveAll?.Dispose();
         }
 
         /// <summary>Turns the Gameplay map (move, look, attack, minimap) on or off.</summary>
@@ -126,5 +148,7 @@ namespace PuzzleMaster.Core
         private void OnRestart(InputAction.CallbackContext _) => RestartPressed?.Invoke();
         private void OnQuit(InputAction.CallbackContext _) => QuitPressed?.Invoke();
         private void OnReloadConfig(InputAction.CallbackContext _) => ReloadConfigPressed?.Invoke();
+        private void OnDebugTimeUp(InputAction.CallbackContext _) => DebugTimeUpPressed?.Invoke();
+        private void OnDebugSolveAll(InputAction.CallbackContext _) => DebugSolveAllPressed?.Invoke();
     }
 }

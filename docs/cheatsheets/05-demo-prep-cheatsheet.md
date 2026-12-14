@@ -35,6 +35,7 @@ Script paths relative to `Assets/_Project/Scripts/`. Code located by file + meth
 | **Hierarchy** | the five roots (`Environment · Gameplay · Cameras · Systems · UI`); `Systems/GameManager` holds the core systems |
 | **Inspector** | `[SerializeField]` fields, tooltips on hover. `Player` → `PlayerAttack` (cone angle), `CameraRig` (distance, invert Y), a `Monster` (mode, waypoints, drop) |
 | **Inspector ⋮ menu (Play Mode)** | `GameManager` → *Debug: Win now / Lose now*; a puzzle → *Debug: Solve now*; `PuzzleManager` → *Debug: Solve all except the last* |
+| **Hotkeys (Playing only, Editor and build)** | **F1** = Time's Up (the clock runs out, normal Lost path) · **F2** = solve puzzles 1–4, the gate opens (walk through to win). Reminder shown top-left. Mac: **fn+F1 / fn+F2**. Code: `UI/DebugHotkeys.cs` |
 | **Scene view** | select a monster: red aggro sphere + yellow patrol line; select `Player`: orange attack reach |
 | **Game view** | what the player sees |
 | **Project** | `Assets/_Project/Scripts/<Folder>`, `Prefabs/Greybox`, `Settings` (PlayerControls, Items, RT_Minimap) |
